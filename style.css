@@ -1,0 +1,1400 @@
+/* --------------------------------------------------------------------------
+   1. GLOBAL IMPORTS & FONTS
+   -------------------------------------------------------------------------- 
+*/
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+/* --------------------------------------------------------------------------
+   2. CSS VARIABLES (THEME CONFIGURATION)
+   -------------------------------------------------------------------------- 
+*/
+:root {
+  /* --- Colors: Neon Palette --- */
+  --c-blue: #4aa2e9; /* Primary Action Color */
+  --c-blue-dim: rgba(74, 162, 233, 0.15);
+  --c-green: #4a9034; /* Secondary / Success Color */
+  --c-brown: #6c4536; /* Accent / Border Color */
+
+  /* --- Colors: Backgrounds --- */
+  --c-bg: #1a1a1a;
+  --c-panel: rgba(20, 20, 20, 0.95);
+
+  /* --- Colors: Typography --- */
+  --c-text-main: #ececec;
+  --c-text-muted: #888;
+
+  /* --- Fonts --- */
+  --font-header: "Press Start 2P", cursive;
+  --font-body: "VT323", monospace;
+
+  /* --- Layout Constants --- */
+  --container-width: 750px;
+  --container-height: 480px;
+}
+
+/* --------------------------------------------------------------------------
+   3. GLOBAL RESET & BODY STYLES
+   -------------------------------------------------------------------------- 
+*/
+* {
+  box-sizing: border-box;
+  user-select: none; /* Disables text selection for 'Game' feel */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  background-color: var(--c-bg);
+  overflow: hidden;
+
+  /* PATH FIX: Point to assets folder */
+  background-image: url("assets/background.png");
+
+  /* CRITICAL FIXES FOR FULL SCREEN BACKGROUND */
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed; /* Keeps bg locked in place */
+}
+
+/* Dark Overlay to make text pop */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* OPTIONAL CHANGE: Lower opacity to see the clouds (0.3 = 30% dark) */
+  background: rgba(0, 0, 0, 0.3);
+
+  z-index: -1;
+}
+
+/* Utility Class */
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. AUTHENTICATION WRAPPER (LOGIN/SIGNUP)
+   -------------------------------------------------------------------------- 
+*/
+
+#auth-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+}
+
+/* === MAIN CARD CONTAINER ===
+   This is the box that holds the login forms.
+   Fixed to be narrow and sharp.
+*/
+#container {
+  background-color: rgba(26, 28, 36, 0.95);
+  box-shadow: 0 0 0 4px var(--c-brown), 0 20px 50px rgba(0, 0, 0, 0.8);
+  position: relative;
+  overflow: hidden;
+
+  /* CRITICAL WIDTH FIX */
+  width: var(--container-width) !important;
+  max-width: 95% !important;
+  min-height: var(--container-height);
+
+  border-radius: 8px;
+  display: flex;
+}
+
+/* --- FORM SECTIONS --- 
+*/
+.form-container {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: all 0.6s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  padding: 0 30px; /* CHANGED: Reduced from 35px or 50px */
+
+  text-align: center;
+}
+
+.form-container form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+/* --- INPUT FIELDS --- 
+*/
+.input-wrapper {
+  width: 100%;
+  margin: 8px 0; /* CHANGED: Reduced from 10px */
+  text-align: left;
+  position: relative;
+}
+
+.input-wrapper input {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 2px solid #444;
+  padding: 12px 15px;
+
+  /* Extra padding on right for the Eye Icon */
+  padding-right: 45px;
+
+  width: 100%;
+  outline: none;
+  color: var(--c-text-main);
+  font-family: var(--font-body);
+  font-size: 18px;
+  text-align: left;
+}
+
+.input-wrapper input::placeholder {
+  color: #666;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+.input-wrapper input:focus {
+  border-color: var(--c-blue);
+  background-color: var(--c-blue-dim);
+}
+
+/* --- PASSWORD EYE ICON --- 
+*/
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  transform: translateY(-50%); /* Perfectly centered vertically */
+  cursor: pointer;
+  color: #888;
+  z-index: 10;
+  font-size: 16px;
+  transition: color 0.3s ease;
+}
+
+.toggle-pass:hover {
+  color: var(--c-blue);
+}
+
+/* --- SLIDING PANELS LOGIC --- 
+*/
+.sign-in-container {
+  left: 0;
+  width: 50%;
+  z-index: 2;
+}
+
+.sign-up-container {
+  left: 0;
+  width: 50%;
+  opacity: 0;
+  z-index: 1;
+}
+
+/* Animation State: Active (Switched to Sign Up) */
+.container.active .sign-in-container {
+  transform: translateX(100%);
+  opacity: 0;
+  z-index: 1;
+}
+
+.container.active .sign-up-container {
+  transform: translateX(100%);
+  opacity: 1;
+  z-index: 5;
+  animation: move 0.6s;
+}
+
+@keyframes move {
+  0%,
+  49.99% {
+    opacity: 0;
+    z-index: 1;
+  }
+  50%,
+  100% {
+    opacity: 1;
+    z-index: 5;
+  }
+}
+
+/* --- TOGGLE / OVERLAY PANEL --- 
+*/
+.toggle-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: all 0.6s ease-in-out;
+  z-index: 1000;
+  border-left: 4px solid var(--c-brown);
+}
+
+.container.active .toggle-container {
+  transform: translateX(-100%);
+  border-left: none;
+  border-right: 4px solid var(--c-brown);
+}
+
+.toggle {
+  background: var(--c-green);
+  /* Pixel Texture Pattern */
+  background-image: linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.1) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(0, 0, 0, 0.1) 75%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.1) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(0, 0, 0, 0.1) 75%
+    );
+  background-size: 20px 20px;
+  color: #fff;
+  position: relative;
+  left: -100%;
+  height: 100%;
+  width: 200%;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+}
+
+.container.active .toggle {
+  transform: translateX(50%);
+}
+
+.toggle-panel {
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 30px;
+  text-align: center;
+  top: 0;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+}
+
+.toggle-panel h1 {
+  color: #fff;
+  margin-bottom: 15px;
+}
+
+.toggle-panel p {
+  color: #eee;
+  font-size: 18px;
+  line-height: 1.4;
+  margin-bottom: 30px;
+}
+
+/* Directions for Toggle Panel */
+.toggle-left {
+  transform: translateX(-200%);
+}
+.container.active .toggle-left {
+  transform: translateX(0);
+}
+.toggle-right {
+  right: 0;
+  transform: translateX(0);
+}
+.container.active .toggle-right {
+  transform: translateX(200%);
+}
+
+/* --- BUTTONS --- 
+*/
+.action-btn {
+  background-color: var(--c-blue);
+  color: #fff;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 20px;
+  padding: 10px 40px;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 15px;
+  box-shadow: 0 4px 0 #205075;
+  transition: transform 0.1s;
+}
+
+.action-btn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 20px;
+  padding: 10px 40px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: 0.2s;
+}
+
+.ghost-btn:hover {
+  background: #fff;
+  color: var(--c-green);
+}
+
+/* --- SOCIAL & MISC --- 
+*/
+.social-container {
+  margin: 15px 0; /* CHANGED: Reduced from 20px */
+  display: flex;
+  gap: 15px;
+}
+
+.social-btn {
+  border: 1px solid #444;
+  width: 35px; /* CHANGED: Reduced from 40px */
+  height: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ccc;
+  text-decoration: none;
+  background: #222;
+  transition: 0.2s;
+}
+
+.social-btn:hover {
+  border-color: var(--c-blue);
+  color: var(--c-blue);
+}
+
+.pixel-header {
+  font-family: var(--font-header);
+  font-size: 16px; /* CHANGED: Reduced from 22px to fit one line */
+  margin: 0 0 10px 0; /* CHANGED: Removed top margin */
+  color: var(--c-text-main);
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+  line-height: 1.4;
+}
+
+.text-blue-glow {
+  color: var(--c-blue);
+  text-shadow: 0 0 10px rgba(74, 162, 233, 0.4);
+}
+
+.forgot-link {
+  color: #666;
+  font-size: 16px;
+  text-decoration: none;
+  margin: 15px 0 10px;
+  display: block;
+}
+.forgot-link:hover {
+  color: var(--c-blue);
+}
+
+.error-msg {
+  color: #e74c3c;
+  font-size: 16px;
+  margin-top: 5px;
+  min-height: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   5. CRT / SCANLINE EFFECTS
+   -------------------------------------------------------------------------- 
+*/
+.scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent 50%,
+    rgba(0, 0, 0, 0.05) 50%
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* --------------------------------------------------------------------------
+   6. GAME UI LAYOUT
+   -------------------------------------------------------------------------- 
+*/
+
+#game-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#ui-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#ui-container > * {
+  pointer-events: auto;
+}
+
+/* --- TOP HUD BAR --- 
+*/
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 40px;
+  z-index: 20;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+
+  /* Grid Layout for alignment */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.hud-group {
+  display: flex;
+  flex-direction: column;
+}
+.hud-group.left {
+  align-items: flex-start;
+  text-align: left;
+}
+.hud-group.right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.hud-label {
+  font-family: var(--font-body);
+  color: var(--c-text-muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hud-value {
+  font-family: var(--font-header);
+  color: var(--c-text-main);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.hud-title {
+  font-family: var(--font-header);
+  font-size: 24px;
+  color: var(--c-blue);
+  text-shadow: 0 0 15px var(--c-blue);
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.text-gold {
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+
+/* --- PANELS (MENUS) --- 
+*/
+.panel {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.panel.active {
+  display: flex;
+}
+
+#main-menu {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  padding-top: 60px;
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1000px;
+  text-align: center;
+  z-index: 5;
+}
+
+.section-title {
+  font-family: var(--font-header);
+  font-size: 24px;
+  color: var(--c-text-main);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.section-subtitle {
+  font-family: var(--font-body);
+  font-size: 18px;
+  color: var(--c-text-muted);
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   7. GAME MODE CARDS
+   -------------------------------------------------------------------------- 
+*/
+
+.cards-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  padding: 0 10px;
+}
+
+.game-card {
+  /* CHANGED: More transparent background (Glass Effect) */
+  background: rgba(20, 20, 25, 0.6);
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px); /* Blurs the clouds behind the card */
+  border-radius: 12px; /* Slightly rounder */
+  padding: 30px 20px;
+  width: 280px; /* Slightly wider */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.game-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--c-blue);
+  box-shadow: 0 10px 30px var(--c-blue-dim);
+}
+
+.card-icon {
+  font-size: 32px;
+  color: var(--c-blue);
+  background: rgba(255, 255, 255, 0.05);
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+  transition: 0.3s;
+}
+
+.game-card:hover .card-icon {
+  background: var(--c-blue);
+  color: #fff;
+  box-shadow: 0 0 15px var(--c-blue);
+}
+
+.game-card h3 {
+  font-family: var(--font-header);
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #fff;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.card-desc {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--c-text-muted);
+  margin-bottom: 20px;
+  line-height: 1.2;
+  height: 40px;
+  text-align: center;
+}
+
+.card-features {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 15px;
+
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 10px;
+}
+
+.card-features li {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #ccc;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-features li i {
+  color: var(--c-blue);
+  font-size: 10px;
+  width: 15px;
+  text-align: center;
+}
+
+/* Card Buttons */
+.mode-button {
+  width: 100%;
+  padding: 12px 0;
+  font-family: var(--font-header);
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: 0.2s;
+  text-transform: uppercase;
+  background: transparent !important;
+  border: 2px solid var(--c-blue) !important;
+  color: var(--c-blue) !important;
+}
+/* --- EXTRA MODE-BUTTON EFFECTS (place this after the Card Buttons section) --- */
+
+.mode-button:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(74, 162, 233, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  /* FORCE all mode buttons to turn blue on hover */
+
+  background: var(--c-blue) !important;
+  color: #fff !important;
+  border-color: var(--c-blue) !important;
+  box-shadow: 0 0 15px var(--c-blue-dim);
+  transform: translateY(-4px);
+}
+
+.mode-button:active {
+  transform: translateY(-2px) scale(0.995);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35);
+}
+
+.mode-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(74, 162, 233, 0.12), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* give PLAYER VS AI a distinct accent (still consistent with palette) */
+.mode-button[data-mode="PLAYER VS AI"] {
+  background: linear-gradient(180deg, #e74c3c, #c43a2a);
+  color: #fff;
+  border: none;
+}
+
+.mode-button[data-mode="PLAYER VS AI"]:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 18px 40px rgba(231, 76, 60, 0.14),
+    0 0 18px rgba(231, 76, 60, 0.06);
+  transform: translateY(-6px) scale(1.01);
+}
+
+.btn-primary {
+  background: var(--c-blue);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: #3a92d9;
+  box-shadow: 0 0 15px var(--c-blue-dim);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--c-blue);
+  color: var(--c-blue);
+}
+.btn-secondary:hover {
+  background: var(--c-blue-dim);
+}
+
+/* Locked Card Styling */
+.game-card.locked {
+  opacity: 0.5;
+  pointer-events: none;
+  filter: grayscale(100%);
+}
+
+.lock-overlay {
+  display: none !important;
+}
+
+.btn-disabled {
+  background: #333;
+  color: #666;
+  cursor: not-allowed;
+}
+
+/* --- BOTTOM NAVIGATION --- 
+*/
+.bottom-nav {
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.nav-icon-btn {
+  background: rgba(20, 20, 20, 0.8);
+  border: 1px solid #444;
+  color: var(--c-text-muted);
+  padding: 10px 25px;
+  font-family: var(--font-header);
+  font-size: 10px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-icon-btn:hover {
+  border-color: var(--c-blue);
+  color: var(--c-blue);
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   8. MODALS & LEVEL SELECTION
+   -------------------------------------------------------------------------- 
+*/
+
+#modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(3px);
+}
+
+#modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 101;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+#modal-container .panel {
+  pointer-events: auto;
+}
+
+.glass-panel {
+  background-color: var(--c-panel);
+  padding: 40px 60px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  text-align: center;
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.glass-panel h1 {
+  color: #fff;
+  text-shadow: 0 0 10px var(--c-blue);
+  font-family: var(--font-header);
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.glass-panel p {
+  color: #ccc;
+  font-family: var(--font-body);
+  font-size: 20px;
+}
+
+.back-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: var(--font-header);
+  font-size: 10px;
+  color: #fff;
+  background-color: #e74c3c;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background-color: #ff7675;
+}
+
+/* Level Grid Styling */
+#level-select-panel {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.level-button {
+  background: transparent;
+  border: 2px solid var(--c-blue);
+  color: #fff;
+  font-family: var(--font-header);
+  font-size: 20px;
+  border-radius: 10px;
+  aspect-ratio: 1 / 1;
+  width: 80px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.2s;
+}
+
+.level-button:hover {
+  background: var(--c-blue);
+  transform: scale(1.1);
+  box-shadow: 0 0 15px var(--c-blue);
+}
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE MEDIA QUERIES
+   -------------------------------------------------------------------------- 
+*/
+
+@media (max-width: 850px) {
+  /* Stack cards vertically */
+  .cards-wrapper {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .game-card {
+    width: 100%;
+    max-width: 300px;
+    margin-bottom: 20px;
+  }
+
+  /* Top Bar adjustments */
+  .top-bar {
+    padding: 10px 20px;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hud-group {
+    align-items: center !important;
+    margin-bottom: 10px;
+  }
+
+  .hud-group.right {
+    text-align: center;
+  }
+
+  .hud-title {
+    font-family: var(--font-header);
+    font-size: 32px; /* Bigger */
+    color: #fff;
+    text-shadow: 0 0 20px var(--c-blue), 0 0 10px var(--c-blue); /* Stronger Glow */
+    letter-spacing: 6px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* --- MOBILE LOGIN ADJUSTMENTS --- 
+       Forces the stack vertical layout for mobile screens
+    */
+  #container {
+    width: 90% !important;
+    max-width: 400px;
+    min-height: 600px;
+    flex-direction: column;
+  }
+
+  .toggle-container {
+    display: none;
+  }
+
+  .sign-in-container,
+  .sign-up-container {
+    width: 100%;
+    position: relative;
+    opacity: 1;
+    z-index: 5;
+  }
+
+  .container.active .sign-in-container {
+    display: none;
+  }
+}
+
+/* =========================================
+   NEW LEVEL SELECT UI (GLASSMORPHISM)
+   ========================================= */
+
+.level-grid-modern {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px; /* Tighter gap */
+  width: 100%;
+  margin-top: 15px;
+  padding-bottom: 20px;
+}
+
+.level-card {
+  /* Glass Effect */
+  background: rgba(30, 35, 50, 0.7);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 15px; /* Less padding */
+  text-align: left;
+  position: relative;
+  transition: transform 0.2s;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  /* COMPACT SIZE */
+  width: 220px;
+  min-height: 260px;
+}
+
+.level-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(74, 162, 233, 0.4);
+}
+
+.level-card.locked {
+  opacity: 0.6;
+  filter: grayscale(0.8);
+  pointer-events: none; /* Prevents clicking locked cards */
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.lvl-tag {
+  font-family: var(--font-header);
+  font-size: 10px;
+  color: #888;
+}
+.lock-icon {
+  color: #666;
+  font-size: 12px;
+}
+
+.lvl-title {
+  font-family: var(--font-header);
+  font-size: 14px; /* Smaller font */
+  color: #fff;
+  margin: 0 0 5px 0;
+  line-height: 1.2;
+}
+
+.lvl-stars {
+  margin-bottom: 10px;
+  font-size: 10px;
+}
+.lvl-stars i {
+  color: #444;
+  margin-right: 2px;
+}
+.lvl-stars i.active {
+  color: var(--c-green);
+  text-shadow: 0 0 5px rgba(74, 144, 52, 0.5);
+}
+
+.lvl-desc {
+  font-family: var(--font-body);
+  font-size: 14px; /* Smaller font */
+  color: #aaa;
+  line-height: 1.2;
+  margin-bottom: 10px;
+  flex-grow: 1;
+}
+
+.lvl-reward {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 15px;
+}
+.lvl-reward .amount {
+  font-weight: bold;
+  color: #fbbf24;
+}
+
+/* COMPACT BUTTON */
+.lvl-btn {
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-header);
+  font-size: 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: 0.2s;
+}
+.lvl-btn.primary {
+  background: var(--c-blue);
+  color: #fff;
+}
+.lvl-btn.primary:hover {
+  background: #3a92d9;
+}
+.lvl-btn.disabled {
+  background: rgba(255, 255, 255, 0.05);
+  color: #555;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+/* =========================================
+   FIX: FORCE BUTTONS TO BE CLICKABLE
+   ========================================= */
+
+/* Force all buttons to capture mouse clicks */
+button,
+.mode-button,
+.lvl-btn,
+.back-button,
+.nav-icon-btn {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1000 !important; /* Sit on top of glass cards */
+  cursor: pointer !important;
+}
+
+/* Ensure the main panels allow clicking through to buttons */
+.panel {
+  pointer-events: auto !important;
+  z-index: 20;
+}
+
+#ui-container {
+  pointer-events: none; /* Let clicks pass through the container... */
+}
+
+#ui-container > * {
+  pointer-events: auto; /* ...but catch them on the menus */
+}
+
+/*dev card */
+.dev-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+    color: white;
+}
+
+.dev-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #4aa3ff;
+    border-radius: 12px;
+    padding: 15px;
+    width: 250px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+}
+
+.dev-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-bottom: 10px;
+    border: 2px solid #4aa3ff;
+}
+
+.dev-name {
+    font-size: 20px;
+    margin: 5px 0;
+}
+
+.dev-role {
+    font-size: 14px;
+    color: #4aa3ff;
+    margin-bottom: 10px;
+}
+
+.dev-desc {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #ddd;
+}
+
+#about-panel .back-button {
+    position: absolute !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 2000 !important;
+}
+
+.glass-panel > .back-button {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+}
+
+/* ============================
+   ABOUT PAGE – NEON GLASS POLISH
+   ============================ */
+
+/* Fade-in animation for whole panel */
+#about-panel .glass-panel {
+    animation: aboutFade 0.35s ease-out;
+}
+@keyframes aboutFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Developer cards polished glass style */
+.dev-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(74, 162, 233, 0.5);
+    box-shadow: 0 0 12px rgba(74, 162, 233, 0.25);
+    transition: 0.25s ease;
+}
+
+/* Hover effect — consistent with game mode cards */
+.dev-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--c-blue);
+    box-shadow: 0 0 18px rgba(74, 162, 233, 0.45);
+}
+
+/* Image frame neon polish */
+.dev-img {
+    border: 2px solid rgba(74, 162, 233, 0.8);
+    box-shadow: 0 0 10px rgba(74, 162, 233, 0.25);
+}
+
+/* Name underline neon highlight */
+.dev-name {
+    position: relative;
+    padding-bottom: 4px;
+}
+.dev-name::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 40%;
+    height: 2px;
+    background: var(--c-blue);
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(74, 162, 233, 0.6);
+    border-radius: 2px;
+}
+
+/* Dev roles subtle glow */
+.dev-role {
+    color: var(--c-blue);
+    text-shadow: 0 0 6px rgba(74, 162, 233, 0.4);
+}
+
+/* Improve spacing */
+.dev-container {
+    margin-top: 25px;
+    gap: 25px;
+}
+
+/* ============================
+   SHOP & SETTINGS – PANEL FADE
+   ============================ */
+
+/* Fade-in animation for shop panel */
+#shop-panel .glass-panel {
+    animation: panelFade 0.35s ease-out;
+}
+
+/* Fade-in animation for settings panel */
+#settings-panel .glass-panel {
+    animation: panelFade 0.35s ease-out;
+}
+
+@keyframes panelFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================
+   FIXED SHOP PANEL (MATCH SIZE)
+   ============================ */
+
+#shop-panel .glass-panel {
+    max-width: 700px !important;
+    padding: 40px 60px !important;
+    min-height: 520px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+/* ============================
+   CLEAN SHOP GRID
+   ============================ */
+
+.shop-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2 items per row */
+    gap: 25px;
+    margin-top: 30px;
+    padding: 10px;
+}
+
+/* SHOP CARD */
+.shop-item {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    transition: 0.25s ease;
+    min-height: 180px;
+}
+
+.shop-item:hover {
+    transform: translateY(-6px);
+    border-color: var(--c-blue, #4aa2e9);
+    box-shadow: 0 0 12px rgba(74,162,233,0.4);
+}
+
+.item-name {
+    margin-top: 10px;
+    font-size: 16px;
+    color: white;
+}
+
+.item-desc {
+    font-size: 13px;
+    color: #ccc;
+    margin: 8px 0 12px;
+}
+
+.item-footer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    align-items: center;
+}
+
+.item-price {
+    font-size: 14px;
+    color: #fbbf24;
+}
+
+/* BUY BUTTON */
+.item-buy-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: #4aa2e9;
+    border: none;
+    font-size: 10px;
+    cursor: pointer;
+    color: white;
+    transition: 0.2s;
+}
+
+.item-buy-btn:hover {
+    background: #3a92d9;
+}
+
+/* SHOP TITLE FIX */
+.shop-title {
+    font-family: var(--font-header);
+    font-size: 26px;
+    color: var(--c-blue);
+    text-shadow: 0 0 12px var(--c-blue);
+    margin-bottom: 10px;
+}
+
+.shop-subtitle {
+    margin-bottom: 20px;
+    color: #bbb;
+}
+
+/* SHOP PANEL BACK BUTTON — MATCH ABOUT & SETTINGS */
+#shop-panel .back-button {
+    position: absolute !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 2000 !important;
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "username": "Player1",
+    "password": "password123",
+    "status": "offline",
+    "lastLogin": null,
+    "loginHistory": [],
+    "coins": 0
+  },
+  {
+    "username": "ramesh",
+    "password": "Rama@9353",
+    "status": "offline",
+    "lastLogin": null,
+    "loginHistory": [],
+    "coins": 0
+  }
+]
